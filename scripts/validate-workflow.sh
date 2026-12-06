@@ -22,6 +22,8 @@ files=(
   docs/workflow/project-setup.md
   docs/workflow/task-routing.md
   docs/workflow/task-routing-notes.md
+  docs/workflow/review-rules.md
+  docs/workflow/plan-template.md
   docs/workflow/codex-rules.md
   scripts/codex-delegate.sh
   scripts/codex-standard.sh

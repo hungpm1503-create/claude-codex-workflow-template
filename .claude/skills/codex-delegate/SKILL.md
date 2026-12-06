@@ -36,7 +36,8 @@ When delegating, choose the model and reasoning effort from the task's actual co
 | Task type | Model | Reasoning effort |
 | --- | --- | --- |
 | HARD — Complex tasks or high data/PIT risk | `AGENTS.md` Codex model (hard / review) | `high` |
-| STANDARD — Moderate tasks with established patterns | `AGENTS.md` Codex model (standard / small fix) | `high` |
+| MEDIUM — Non-trivial slices without HIGH risk | `AGENTS.md` Codex model (hard / review) | `medium` |
+| STANDARD — Pattern-following work, tests, docs | `AGENTS.md` Codex model (standard / small fix) | `high` |
 | SMALL FIX — Minor follow-up fixes or test corrections | `AGENTS.md` Codex model (standard / small fix) | `medium` |
 | INDEPENDENT REVIEW — Separate, read-only review | `AGENTS.md` Codex model (hard / review) | `medium` |
 
@@ -89,6 +90,8 @@ Status: APPROVED
 - Required independent reviews and human approval evidence: <actual records or PENDING; never infer authorization>
 ## Verified context
 <paths, symbols, project docs; label assumptions>
+## Spec rules (verbatim)
+<copy word for word each requirement/decision sentence this task implements or must keep, with its id and path:line; never paraphrase>
 ## Scope
 - In scope: <modules/outcomes>
 - Out of scope: <exclusions>
@@ -103,14 +106,14 @@ Status: APPROVED
 Codex reports changed files, each criterion PASS/FAIL/UNVERIFIED, commands with exit codes, failure excerpts and remaining risk. A zero CLI exit code does not prove the task passed.
 ```
 
-Approval status stays `PENDING` until the human approves; only then set exactly `Status: APPROVED`. Money, auth and data-flow changes must list every caller path in `## Files`; a partial implementation found after Codex returns is costly to fix in Claude's own turns. Keep every section within the length limits there (about 2 KB total unless justified).
+A handoff that cites a requirement or is HIGH risk must carry `## Spec rules (verbatim)`, including fix handoffs (quote the rules the finding is about). Every handoff names the targeted test filter and the golden tests Codex must keep green (`CLAUDE.md §3`). Approval status stays `PENDING` until the human approves; only then set exactly `Status: APPROVED`. Money, auth and data-flow changes must list every caller path in `## Files`; a partial implementation found after Codex returns is costly to fix in Claude's own turns. Keep every section within the length limits there (about 2 KB total unless justified).
 
 ## After delegation
 
 1. Inspect Git diff, changed paths and actual command/test evidence; do not trust unsupported completion claims; confirm changed lines trace to approved scope. On exit 4 (protected paths changed) review those files first and run no tests, quick check or project script until the user accepts them: they can run commands from the changed files on the host.
 2. Follow `CLAUDE.md §3` for PASS/FAIL/UNVERIFIED evidence and avoid duplicate checks already passed on the same tree. In headless runs, issue each verification command as its own Bash call (not chained); only re-run when new changes or missing evidence require it.
 3. Review fixes:
-   - **HIGH-risk task:** Follow `CLAUDE.md §2`: Codex implements fixes and Claude independently reviews. Do not edit the tree after the run. Write a focused `.workflow/handoffs/TASK-ID-fix-N.md` citing the finding, expected behavior, test and original approval, then invoke `bash scripts/codex-delegate.sh --follow-up <parent TASK-ID> TASK-ID-fix-N` (no dry-run). The wrapper checks the exact parent tree; any new scope requires approval. After two fix rounds, stop and report. If Codex is unavailable and Claude must fix, mark the fix not independently reviewed.
+   - **HIGH-risk task:** Follow `CLAUDE.md §2`: Codex implements fixes and Claude independently reviews. Do not edit the tree after the run. Write a focused `.workflow/handoffs/TASK-ID-fix-N.md` citing the finding, expected behavior, test and original approval, then invoke `bash scripts/codex-delegate.sh --follow-up <parent TASK-ID> TASK-ID-fix-N` (no dry-run). The wrapper checks the exact parent tree; any new scope requires approval. Any file written to the tree after the parent run breaks that check (`BLOCKED_FOLLOW_UP_MISMATCH`), including an untracked review report. So until the slice's fix rounds end, keep review reports and notes in the ignored `.workflow/handoffs/TASK-ID-review-rN.md`, and copy them next to the plan when the slice is accepted. After two fix rounds, stop and report. If Codex is unavailable and Claude must fix, mark the fix not independently reviewed.
    - Not HIGH risk and the fix fits implementer rule (1): Claude fixes it directly and runs the quick check once.
    - Otherwise re-delegate the fix only. Never re-delegate the whole task for a small fix.
 4. Escalate material decisions and sensitive actions per `CLAUDE.md §4`.

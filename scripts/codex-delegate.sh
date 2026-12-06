@@ -308,6 +308,11 @@ codex_args=(exec --sandbox workspace-write -c "sandbox_workspace_write.network_a
 if [[ -n "$selected_model" ]]; then codex_args+=(-m "$selected_model"); fi
 if [[ -n "$reasoning_effort" ]]; then codex_args+=(-c "model_reasoning_effort=\"$reasoning_effort\""); fi
 printf 'NETWORK_ACCESS=%s\n' "$network_access" > "$run_dir/network.txt"
+# Keep macOS awake while this wrapper runs: idle sleep can consume most of a long time limit.
+# `-w $$` ends caffeinate with the wrapper. Closing the lid can still sleep the machine.
+if command -v caffeinate >/dev/null 2>&1; then
+  caffeinate -is -w $$ </dev/null >/dev/null 2>&1 &
+fi
 # Launch Codex in a dedicated process group (Bash job control also works on macOS Bash 3.2).
 # This lets the watchdog terminate child tools, not just the Codex parent.
 set -m
@@ -315,10 +320,16 @@ codex "${codex_args[@]}" --json --output-last-message "$result" - < "$prompt" > 
 codex_pid=$!
 set +m
 (
-  sleep "$((10#$timeout_seconds))" &
-  sleep_pid=$!
+  # Wall-clock deadline: a plain `sleep N` stops counting while the machine sleeps.
+  deadline=$(( $(date +%s) + 10#$timeout_seconds ))
+  sleep_pid=
   trap 'kill "$sleep_pid" 2>/dev/null || :; exit 0' TERM INT
-  wait "$sleep_pid" || exit 0
+  while now=$(date +%s); (( now < deadline )); do
+    step=$(( deadline - now )); (( step > 5 )) && step=5
+    sleep "$step" &
+    sleep_pid=$!
+    wait "$sleep_pid" || exit 0
+  done
   # Timeout is checked against the whole group, including surviving child processes.
   if group_active "$codex_pid"; then
     printf '%s\n' 'TIMEOUT' > "$run_dir/timed-out.txt"

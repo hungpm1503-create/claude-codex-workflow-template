@@ -73,4 +73,18 @@ need '.claude/skills/vibe/SKILL.md' '- Codex reasoning effort:' 'vibe handoff mu
 need 'scripts/codex-standard.sh' 'export CODEX_MODEL="$model" CODEX_REASONING_EFFORT="$effort"' 'auto-runner must forward skill-selected model'
 need 'CLAUDE.md' 'Reuse that approval instead of asking again' 'do not redundantly ask already approved HIGH-risk scope'
 
+# Process rules added in 0.7.0.
+need 'CLAUDE.md' '**Test-only slices are Claude'"'"'s**' 'test-only slices must stay with Claude'
+need 'CLAUDE.md' '**Codex runs targeted tests only:**' 'Codex must run targeted tests only'
+need 'CLAUDE.md' '**Check every handoff test filter before launch:**' 'empty test filter check missing'
+need 'CLAUDE.md' 'Each review: at most 2 rounds' 'review round cap missing'
+need 'CLAUDE.md' 'docs/workflow/review-rules.md' 'review prompts must start from review rules'
+need 'CLAUDE.md' 'docs/workflow/plan-template.md' 'Claude plan must reference the plan template'
+need 'CLAUDE.md' '## 6. Project options (opt-in)' 'opt-in project options missing'
+need '.claude/skills/codex-delegate/SKILL.md' '## Spec rules (verbatim)' 'handoff must quote spec rules'
+need '.claude/skills/codex-delegate/SKILL.md' 'BLOCKED_FOLLOW_UP_MISMATCH' 'follow-up tree lesson missing'
+need 'AGENTS.md' '**Fix tasks: RED proof.**' 'Codex RED proof rule missing'
+need 'AGENTS.md' '**Fix tasks: class sweep.**' 'Codex class sweep rule missing'
+need 'docs/workflow/review-rules.md' 'Counts: N BLOCKER, N MAJOR, N MINOR' 'review report format missing'
+
 echo 'PASS (doc-contract only; see docs/workflow/pilot-checklist.md for live checks): VIBE mode guardrails, single implementer rule, framework selection, risk gates, traceability and Codex ownership'

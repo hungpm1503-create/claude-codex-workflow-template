@@ -57,6 +57,9 @@ Replace `PENDING` with the exact value `APPROVED` only after the relevant user/s
 ## Verified context
 [Actual paths/symbols, relevant project docs and explicitly labeled assumptions]
 
+## Spec rules (verbatim)
+[Required when the task cites a requirement or is HIGH risk: each requirement/decision sentence copied word for word, with its id and path:line. The quote wins over any paraphrase in this handoff.]
+
 ## Files
 [Exact paths to read or change]
 

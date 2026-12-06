@@ -1,6 +1,7 @@
-# AI Dev Workflow Template
+# Claude–Codex Workflow Template
 
-**Version:** 0.6.0 (pilot)  
+**Version:** 0.7.0  
+Started from `ai-dev-workflow-template` 0.6 and adds the process rules listed under [What 0.7.0 adds](#what-070-adds).  
 Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with selective Quality Gates and Learning Loop. Everyday low-risk work runs in a fast **VIBE mode**; heavier governance applies only when risk or scope demands it. Spec Kit and Superpowers are optional integrations when installed.
 
 ## Quick start (5 minutes)
@@ -37,6 +38,18 @@ Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with sele
 | **Any HIGH risk** (auth, money, financial methodology / point-in-time rules, personal data, destructive migration, infra, secrets, autonomous execution, project-defined) | **FULL GOVERNANCE** | Real human gates, independent checks, verified acceptance |
 
 **Risk determines safeguards; complexity and traceability select the planning tool.** The full matrix, VIBE exit triggers and examples live in `docs/workflow/task-routing.md` (single source of truth). This template never relaxes a downstream project's mandatory gates.
+
+## What 0.7.0 adds
+
+Rules proven over many features in a downstream project, written stack-neutral:
+
+- **Gates and flow** (`CLAUDE.md §1`): explicit HIGH / non-HIGH gate chains, at most 2 review rounds, approved slices run back-to-back, a plan template (`docs/workflow/plan-template.md`) with slice size check and golden-net-first refactors.
+- **Who implements** (`CLAUDE.md §2`): test-only slices are Claude's; easy no-logic review fixes on HIGH tasks are Claude's; Superpowers TDD/debugging/verification evidence on HIGH slices; a MEDIUM row in the model/effort table.
+- **Verification cost** (`CLAUDE.md §3`): Codex runs targeted tests only, the lead runs full suites once per slice and slow suites on the last slice; every test filter is listed before launch so an empty selection cannot pass.
+- **Codex discipline** (`AGENTS.md`): decision rule, verbatim spec rules, turn budget with batched test runs, RED proof and class sweep for fix tasks.
+- **Reviews**: `docs/workflow/review-rules.md` (defect classes, reuse check, findings-only report); review reports stay in `.workflow/` during fix rounds so `--follow-up` keeps working.
+- **Wrapper**: wall-clock timeout that survives machine sleep; `caffeinate` on macOS during Codex runs.
+- **Opt-in options** (`CLAUDE.md §6`): single Claude planning source, pause when Codex is unavailable, commits on feature branches, project safeguards section.
 
 ## Guardrails built in
 
@@ -79,6 +92,8 @@ A zero exit code is **not** acceptance: Claude must inspect Git diff, verificati
 - `docs/workflow/pilot-checklist.md` — live Claude Code / Codex checks that offline tests cannot prove.
 - `.claude/skills/plan-quality/SKILL.md` — PASS/WARNING/BLOCK review for Medium/Large.
 - `.claude/skills/codex-delegate/SKILL.md` — approved handoff and safe Codex invocation.
+- `docs/workflow/plan-template.md` — one Claude plan with slices, model/effort and size check.
+- `docs/workflow/review-rules.md` — rules and report format pasted into every independent review prompt.
 - `.claude/skills/learn-from-task/SKILL.md` — evidence-based lessons.
 - `.claude/lessons/INDEX.md` — project-local lesson index.
 - `docs/workflow/` — project setup, handoff, evaluation templates.
