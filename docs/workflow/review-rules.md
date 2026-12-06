@@ -27,4 +27,4 @@ Do not restate the spec, plan or diff. Write:
 
 ## Where reports are written
 
-Write to `.workflow/handoffs/TASK-ID-review-rN.md` until the slice's fix rounds end (a file added to the tree would break the `--follow-up` tree check). The lead copies them next to the plan when the slice is accepted.
+Reviewers are read-only and return the report; the lead saves it as `.workflow/handoffs/TASK-ID-review-rN.md` until the slice's fix rounds end (a file added to the tree would break the `--follow-up` tree check), then copies it next to the plan when the slice is accepted.
