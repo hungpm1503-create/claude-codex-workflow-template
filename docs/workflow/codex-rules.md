@@ -27,6 +27,7 @@ Report:
 3. Commands actually executed, exit codes, counts and relevant failure snippets.
 4. Checks skipped or unavailable and why.
 5. Remaining risks and material deviations.
+6. Test runs: every re-run of a test or of the final check, with its reason (see `AGENTS.md` > Turn budget).
 
 Never claim unrun checks passed. Never commit, push, merge or deploy without authorization.
 

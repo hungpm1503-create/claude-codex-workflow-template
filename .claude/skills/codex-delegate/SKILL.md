@@ -103,7 +103,7 @@ Status: APPROVED
 ## Escalation triggers
 <missing requirements, unexpected scope, architectural/security changes, data loss>
 ## Completion contract
-Codex reports changed files, each criterion PASS/FAIL/UNVERIFIED, commands with exit codes, failure excerpts and remaining risk. A zero CLI exit code does not prove the task passed.
+Codex reports changed files, each criterion PASS/FAIL/UNVERIFIED, commands with exit codes, failure excerpts and remaining risk. A zero CLI exit code does not prove the task passed. Every re-run of a test is listed with its reason under "Test runs".
 ```
 
 A handoff that cites a requirement or is HIGH risk must carry `## Spec rules (verbatim)`, including fix handoffs (quote the rules the finding is about). Every handoff names the targeted test filter and the golden tests Codex must keep green (`CLAUDE.md §3`). Approval status stays `PENDING` until the human approves; only then set exactly `Status: APPROVED`. Money, auth and data-flow changes must list every caller path in `## Files`; a partial implementation found after Codex returns is costly to fix in Claude's own turns. Keep every section within the length limits there (about 2 KB total unless justified).

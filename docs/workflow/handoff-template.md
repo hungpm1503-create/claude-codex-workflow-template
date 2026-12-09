@@ -85,4 +85,4 @@ Replace `PENDING` with the exact value `APPROVED` only after the relevant user/s
 [Missing requirements, unexpected scope, architectural/security changes, data loss]
 
 ## Completion contract
-Codex reports changed files, each acceptance criterion PASS/FAIL/UNVERIFIED, actual commands and exit codes, failure excerpts and remaining risk. A zero CLI exit code does not prove the task passed.
+Codex reports changed files, each acceptance criterion PASS/FAIL/UNVERIFIED, actual commands and exit codes, failure excerpts and remaining risk. A zero CLI exit code does not prove the task passed. Every re-run of a test is listed with its reason under "Test runs".

@@ -1,7 +1,7 @@
 # Claude–Codex Workflow Template
 
-**Version:** 0.7.0  
-Started from `ai-dev-workflow-template` 0.6 and adds the process rules listed under [What 0.7.0 adds](#what-070-adds).  
+**Version:** 0.7.1  
+Started from `ai-dev-workflow-template` 0.6 and adds the process rules listed under [What 0.7.0 adds](#what-070-adds) and [What 0.7.1 adds](#what-071-adds).  
 Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with selective Quality Gates and Learning Loop. Everyday low-risk work runs in a fast **VIBE mode**; heavier governance applies only when risk or scope demands it. Spec Kit and Superpowers are optional integrations when installed.
 
 ## Quick start (5 minutes)
@@ -38,6 +38,15 @@ Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with sele
 | **Any HIGH risk** (auth, money, financial methodology / point-in-time rules, personal data, destructive migration, infra, secrets, autonomous execution, project-defined) | **FULL GOVERNANCE** | Real human gates, independent checks, verified acceptance |
 
 **Risk determines safeguards; complexity and traceability select the planning tool.** The full matrix, VIBE exit triggers and examples live in `docs/workflow/task-routing.md` (single source of truth). This template never relaxes a downstream project's mandatory gates.
+
+## What 0.7.1 adds
+
+Changes from measuring Codex calls per run and Claude cost per feature downstream:
+
+- **Codex waits** (`AGENTS.md` Turn budget): builds and tests start and wait with one wait of at least 60 s, including the exec call and `@exec` cell headers; some models otherwise poll every second.
+- **Test re-runs** (`AGENTS.md`, `codex-rules.md`): re-run only after a code change or with a new hypothesis, rebuild before a re-run, and list every re-run with its reason under "Test runs" in the report.
+- **Routing and cost** (`CLAUDE.md §1-2`): LOW-risk small changes run as VIBE or join the next related task; a plan-authoring self-check before plan review; Claude main model chosen by risk, with advisor calls limited on the cheaper model.
+- **Fewer duplicates** (`CLAUDE.md`): rules stated once; wrapper details stay in `codex-delegate`.
 
 ## What 0.7.0 adds
 
