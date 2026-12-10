@@ -7,7 +7,9 @@ cd "$root"
 hook="$root/scripts/hooks/guard-protected-paths.sh"
 fail() { echo "FAIL[$parser]: $*" >&2; exit 1; }
 tmp="$(mktemp -d)"
-cleanup() { rm -rf "$tmp" "$root/.hook-test-link-$$" "$root/.hook-test-filelink-$$.md"; }
+# Symlink fixtures live under the ignored .tmp/ so the tree stays clean for parallel test runs.
+fixtures="$root/.tmp/hook-test-$$"
+cleanup() { rm -rf "$tmp" "$fixtures"; rmdir "$root/.tmp" 2>/dev/null || :; }
 trap cleanup EXIT
 
 # Settings must be valid JSON and register the hook for file tools and Bash.
@@ -17,9 +19,10 @@ python3 -c 'import json,sys; json.load(open(sys.argv[1]))' .claude/settings.json
 grep -Fq 'guard-protected-paths.sh' .claude/settings.json || { echo 'FAIL: hook not registered' >&2; exit 1; }
 grep -Fq 'NotebookEdit|Bash' .claude/settings.json || { echo 'FAIL: hook matcher must include Bash' >&2; exit 1; }
 
-# Symlink fixtures inside the repo (ignored names are removed on exit).
-ln -s "$root/.claude" "$root/.hook-test-link-$$"
-ln -s "$root/CLAUDE.md" "$root/.hook-test-filelink-$$.md"
+# Symlink fixtures inside the repo (ignored path, removed on exit).
+mkdir -p "$fixtures"
+ln -s "$root/.claude" "$fixtures/link"
+ln -s "$root/CLAUDE.md" "$fixtures/filelink.md"
 
 json_edit() { # tool, path  → JSON with the path safely encoded
   python3 -c 'import json,sys; print(json.dumps({"tool_name":sys.argv[1],"tool_input":{"file_path":sys.argv[2],"old_string":"a","new_string":"b"}}))' "$1" "$2" 2>/dev/null \
@@ -54,7 +57,7 @@ for parser in "${parsers[@]}"; do
   for p in "$root/CLAUDE.md" 'AGENTS.md' './CLAUDE.md' "$root/src/../CLAUDE.md" 'src/../../'"$(basename "$root")"'/AGENTS.md' \
            "$root/.claude/skills/codex-delegate/SKILL.md" "$root/scripts/hooks/guard-protected-paths.sh" "$root/scripts/hooks/auto-verify.sh" \
            "$root/.claude/settings.json" "$root/scripts/workflow-memory.sh" "$root/scripts/workflow-metrics.sh" "$root/scripts/codex-standard.sh" "$root/scripts/codex-delegate.sh" "$root/docs/workflow/codex-rules.md" "$root/claude.md" \
-           "$root/.hook-test-link-$$/settings.json" "$root/.hook-test-filelink-$$.md" "$root//CLAUDE.md" "$root/./.claude/skills/codex-delegate/SKILL.md"; do
+           "$fixtures/link/settings.json" "$fixtures/filelink.md" "$root//CLAUDE.md" "$root/./.claude/skills/codex-delegate/SKILL.md"; do
     json_edit Edit "$p" | expect_ask "$p"
   done
   # Notebook edits use notebook_path.

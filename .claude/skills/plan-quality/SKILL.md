@@ -42,4 +42,4 @@ For each applicable item, return **PASS**, **WARNING**, **BLOCK**, or **N/A**, p
 - Checklist: status and evidence for each item.
 - Critical blockers and warnings.
 - Exact corrections, if needed.
-- Handoff derived from `docs/workflow/handoff-template.md` if PASS.
+- If PASS: the handoff, written from the skeleton in `codex-delegate` (do not re-read the template).

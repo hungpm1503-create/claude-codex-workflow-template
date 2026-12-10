@@ -3,11 +3,19 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
+# Probe a throwaway copy (tracked + untracked, non-ignored files) so the real tree stays
+# clean and other suites can run in parallel.
+sandbox="$(mktemp -d)"
+tmp="$(mktemp)"
+cleanup() { rm -rf "$sandbox" "$tmp"; }
+trap cleanup EXIT
+git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' f; do
+  if [[ -e "$f" || -L "$f" ]]; then printf '%s\0' "$f"; fi
+done | tar --null -T - -cf - | tar -xf - -C "$sandbox"
+git -C "$sandbox" init -q
+cd "$sandbox"
 mkdir -p src
 probe="src/.secret-scan-probe-$$.sh"
-tmp="$(mktemp)"
-cleanup() { rm -f "$probe" "$tmp"; rmdir src 2>/dev/null || :; }
-trap cleanup EXIT
 
 for prefix in 'sk-ant-api03-' 'sk-proj-' 'github_pat_' 'ghp_' 'sk-'; do
   printf 'TEST_TOKEN="%s%s"\n' "$prefix" "$(printf '%040d' 0)" > "$probe"
