@@ -9,26 +9,7 @@ Use only the selected route's minimum plan details. Save a unique approved hando
 
 ## Lite form (STANDARD governance)
 
-Use this form for STANDARD governance (about 30 lines maximum). FULL GOVERNANCE requires the full form below.
-
-```markdown
-## Task ID
-TASK-<unique>
-## Route
-Complexity: SMALL/MEDIUM/LARGE; risk: LOW; traceability: LOW/HIGH; plan: NONE/CLAUDE/SUPERPOWERS/SPEC KIT (reference: <path>)
-- Codex model: <selected by codex-delegate skill for low-risk auto-delegation>
-- Codex reasoning effort: <selected by codex-delegate skill for low-risk auto-delegation>
-## Objective
-<one observable result>
-## Approval status
-Status: APPROVED
-## Files
-- Read/change: <exact repository paths>
-## Acceptance criteria and verification
-- AC-01: <observable outcome> — <actual command or check>
-## Constraints
-- Out of scope: <explicit exclusions>
-```
+Use the **Handoff skeleton** in `.claude/skills/codex-delegate/SKILL.md` (Before delegation); it is the one source for the short form, so it is not repeated here. FULL GOVERNANCE requires the full form below.
 
 ## Full form (FULL GOVERNANCE)
 

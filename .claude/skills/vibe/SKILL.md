@@ -26,27 +26,7 @@ Follow the single implementer rule in `CLAUDE.md §2`; this skill only defines t
 
 ### Codex handoff (minimal form)
 
-Write `.workflow/handoffs/TASK-<short-id>.md`:
-
-```markdown
-## Task ID
-TASK-<short-id>
-## Route
-- Complexity: SMALL
-- Governance risk: LOW
-- Traceability: LOW
-- Codex model: <selected by codex-delegate skill>
-- Codex reasoning effort: <selected by codex-delegate skill>
-- Selected planning path: NONE (VIBE)
-## Objective
-<one observable result>
-## Approval status
-Status: APPROVED
-## Files
-- Read/change: <exact repository paths>
-## Acceptance criteria and verification
-- AC-01: <outcome> — <command>
-```
+Write `.workflow/handoffs/TASK-<short-id>.md` from the **Handoff skeleton** in `codex-delegate` (the one source for the handoff format). In VIBE fill: `- Governance risk: LOW`, `- Traceability: LOW`, `- Selected planning path: NONE (VIBE)`, `- Governance: STANDARD`, and the `- Codex model:` / `- Codex reasoning effort:` lines that skill selects; `## Constraints` may be left out when there is none.
 
 `Status: APPROVED` here only records that the user asked for this LOW-risk change in the chat. Use the `codex-delegate` skill for model/effort selection and then run `bash scripts/codex-standard.sh TASK-<short-id>` for LOW-risk, LOW-traceability initial delegations without another confirmation; it refuses HIGH risk and missing model fields. The standard runner always disables network. For dependency installation or another network-dependent task, use the normal `codex-delegate.sh` path with explicit approval; do not use the auto-approved runner.
 For STANDARD governance, a dry-run is optional; the real wrapper validates the same prerequisites before invoking Codex.

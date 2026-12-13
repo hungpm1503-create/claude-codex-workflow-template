@@ -1,7 +1,7 @@
 # Claude–Codex Workflow Template
 
-**Version:** 0.7.1  
-Started from `ai-dev-workflow-template` 0.6 and adds the process rules listed under [What 0.7.0 adds](#what-070-adds) and [What 0.7.1 adds](#what-071-adds).  
+**Version:** 0.7.2  
+Started from `ai-dev-workflow-template` 0.6 and adds the process rules listed under [What 0.7.0 adds](#what-070-adds), [What 0.7.1 adds](#what-071-adds) and [What 0.7.2 adds](#what-072-adds).  
 Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with selective Quality Gates and Learning Loop. Everyday low-risk work runs in a fast **VIBE mode**; heavier governance applies only when risk or scope demands it. Spec Kit and Superpowers are optional integrations when installed.
 
 ## Quick start (5 minutes)
@@ -19,12 +19,10 @@ Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with sele
 4. Check the workflow offline (no model calls, no tokens):
 
    ```bash
-   bash scripts/validate-workflow.sh
-   bash scripts/test-guard-hook.sh
-   bash scripts/test-auto-verify.sh
-   bash scripts/test-codex-delegate.sh
-   bash scripts/test-workflow-metrics.sh
+   bash scripts/test-all.sh   # every suite in parallel, one PASS/FAIL line each
    ```
+
+   Run it on a committed (clean) tree: `test-codex-delegate` exercises the real wrapper, which refuses a dirty tree. Single suites still run alone, for example `bash scripts/test-guard-hook.sh`.
 
 5. Open Claude Code in the repo and just describe what you want. Claude first classifies complexity, risk and traceability; small, low-risk tasks then use **`/vibe`** automatically: change → run real tests → short PASS/FAIL report. Codex is optional for this mode.
 
@@ -38,6 +36,15 @@ Reusable, stack-independent workflow for **Claude Lead → Codex CLI** with sele
 | **Any HIGH risk** (auth, money, financial methodology / point-in-time rules, personal data, destructive migration, infra, secrets, autonomous execution, project-defined) | **FULL GOVERNANCE** | Real human gates, independent checks, verified acceptance |
 
 **Risk determines safeguards; complexity and traceability select the planning tool.** The full matrix, VIBE exit triggers and examples live in `docs/workflow/task-routing.md` (single source of truth). This template never relaxes a downstream project's mandatory gates.
+
+## What 0.7.2 adds
+
+Speed and token economy, no rule changes:
+
+- **Parallel offline tests:** `scripts/test-all.sh` runs every suite at once. `test-guard-hook` and `test-secret-scan` no longer write into the working tree (fixtures under ignored `.tmp/`, a throwaway repo copy), which used to make `test-codex-delegate` fail as "dirty tree" when suites overlapped.
+- **One short handoff format:** the skeleton in `codex-delegate` is the only copy; `vibe`, `plan-quality` and `handoff-template.md` point to it instead of repeating (and drifting from) it.
+- **Fewer permission prompts:** read-only `git worktree list`, `command -v codex`, `codex --version` and `codex plugin list` are pre-allowed.
+- **README delegation example** passes the skill-selected model and effort.
 
 ## What 0.7.1 adds
 
@@ -77,13 +84,15 @@ Rules proven over many features in a downstream project, written stack-neutral:
 
 ## Delegation
 
-Create `.workflow/handoffs/TASK-LOGIN-001.md` from `docs/workflow/handoff-template.md`. After genuine scope approval, put the exact `Status: APPROVED` under `## Approval status`. The marker is not proof of who approved the task.
+Create `.workflow/handoffs/TASK-LOGIN-001.md` from the handoff skeleton in `.claude/skills/codex-delegate/SKILL.md` (STANDARD) or the full form in `docs/workflow/handoff-template.md` (FULL GOVERNANCE). After genuine scope approval, put the exact `Status: APPROVED` under `## Approval status`. The marker is not proof of who approved the task.
 
 ```bash
-bash scripts/codex-delegate.sh --dry-run TASK-LOGIN-001
-bash scripts/codex-delegate.sh TASK-LOGIN-001
-bash scripts/codex-delegate.sh --follow-up TASK-LOGIN-001 TASK-LOGIN-FIX-001
+CODEX_MODEL=<model-id> CODEX_REASONING_EFFORT=<effort> bash scripts/codex-delegate.sh --dry-run TASK-LOGIN-001
+CODEX_MODEL=<model-id> CODEX_REASONING_EFFORT=<effort> bash scripts/codex-delegate.sh TASK-LOGIN-001
+CODEX_MODEL=<model-id> CODEX_REASONING_EFFORT=<effort> bash scripts/codex-delegate.sh --follow-up TASK-LOGIN-001 TASK-LOGIN-FIX-001
 ```
+
+The `codex-delegate` skill picks `<model-id>` and `<effort>` from its Model selection table and the two Codex model lines in `AGENTS.md`; without them the wrapper falls back to the Codex CLI defaults. The model IDs shipped in `AGENTS.md` are examples: confirm them against your Codex CLI before the first run.
 
 The second and third commands invoke actual Codex via `codex exec --sandbox workspace-write`. A follow-up requires the same HEAD and complete worktree tree left by the newest parent run; it reports only the new fix in `diff.patch`, while protected-path checks remain cumulative. The wrapper always passes `-c sandbox_workspace_write.network_access=false`, overriding `~/.codex/config.toml`; set `CODEX_NETWORK=1` only for a run that must install dependencies. It checks Git status and a worktree-wide lock, preserves the full prompt before invocation to avoid early-stdin SIGPIPE, records results/baselines under ignored `.workflow/handoffs/`, and detects changes to protected paths. It imposes a portable timeout (default 1800 seconds). It never commits, pushes, merges or deploys.
 
